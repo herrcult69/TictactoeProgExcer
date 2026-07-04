@@ -63,8 +63,8 @@ public class Server {
         String request = in.readLine();
         if (request == null) return;
 
-        if (request.startsWith("INIT")) {
-            handleInit(out);
+        if (request.startsWith("INIT:")) {
+            handleInit(request.substring(5), out);
         } else if (request.startsWith("MOVE:")) {
             handleMove(request.substring(5), out);
         } else {
@@ -72,10 +72,29 @@ public class Server {
         }
     }
 
-    /** Process INIT — create empty board and respond. */
-    private void handleInit(PrintWriter out) throws IOException {
+    /** Process (INIT:)<mode> — create board, optionally run bot, respond. */
+    private void handleInit(String modeStr, PrintWriter out) throws IOException {
+        int mode;
+        try {
+            mode = Integer.parseInt(modeStr.trim());
+        } catch (NumberFormatException e) {
+            out.println(GameStatus.ERROR.code + ":Invalid mode");
+            return;
+        }
+        if (mode != 1 && mode != 2) {
+            out.println(GameStatus.ERROR.code + ":Mode must be 1 (Human first) or 2 (Bot first)");
+            return;
+        }
+
         Board board = new Board1D();
         board.reset();
+
+        if (mode == 2) {
+            BotPlayer bot = new BotPlayer(BOT_SYMBOL);
+            int move = bot.chooseMove(board);
+            board.placeSymbol(move, BOT_SYMBOL);
+        }
+
         out.println(buildResponse(board, GameStatus.ONGOING));
     }
 

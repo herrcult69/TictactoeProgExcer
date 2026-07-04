@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Tic Tac Toe</title>
+  <style>
+    body { font-family: monospace; margin: 40px; text-align: center; }
+    h1 { font-size: 1.2rem; }
+    #board { border-collapse: collapse; margin: 16px auto; }
+    .cell { width: 80px; height: 80px; font-size: 1.5rem; cursor: pointer; }
+    #status { margin: 8px 0; }
+    button.action { margin-right: 8px; margin-top: 8px; }
+    #menu, #game { display: flex; flex-direction: column; align-items: center; }
+    #menu { display: flex; }
+  </style>
+</head>
+<body>
+
+<h1>OoO Tic Tac Toe OoO</h1>
+
+<!-- Start screen -->
+<div id="menu">
+  <p>This project is created by Van Hoa 10423041 CSE 2023 Programming Exercise Course</p>
+  <button class="action" onclick="startGame()">Start</button>
+</div>
+
+<!-- Game -->
+<div id="game" style="display:none">
+  <p id="status">...</p>
+  <table id="board" border="1" cellpadding="0" cellspacing="4">
+    <tr>
+      <td><button class="cell" id="cell1" onclick="makeMove(1)"></button></td>
+      <td><button class="cell" id="cell2" onclick="makeMove(2)"></button></td>
+      <td><button class="cell" id="cell3" onclick="makeMove(3)"></button></td>
+    </tr>
+    <tr>
+      <td><button class="cell" id="cell4" onclick="makeMove(4)"></button></td>
+      <td><button class="cell" id="cell5" onclick="makeMove(5)"></button></td>
+      <td><button class="cell" id="cell6" onclick="makeMove(6)"></button></td>
+    </tr>
+    <tr>
+      <td><button class="cell" id="cell7" onclick="makeMove(7)"></button></td>
+      <td><button class="cell" id="cell8" onclick="makeMove(8)"></button></td>
+      <td><button class="cell" id="cell9" onclick="makeMove(9)"></button></td>
+    </tr>
+  </table>
+  <button class="action" onclick="startGame()">Restart</button>
+  <button class="action" onclick="showMenu()">Quit</button>
+</div>
+
+<script>
+  let gameOver = false;
+  let boardCsv = "";
+
+  const BASE = "/game";
+
+  async function post(path, body) {
+    try {
+      const res = await fetch(BASE + path, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain" },
+        body
+      });
+      return res.ok ? await res.text() : null;
+    } catch (e) { return null; }
+  }
+
+  function parse(r) {
+    const i = r.indexOf(":");
+    if (i <= 0) return null;
+    const status = +r.slice(0, i);
+    return isNaN(status) ? null : { status, boardCsv: r.slice(i + 1) };
+  }
+
+  function setStatus(msg) {
+    document.getElementById("status").textContent = msg;
+  }
+
+  function renderBoard(csv) {
+    boardCsv = csv;
+    csv.split(",").forEach((val, i) => {
+      document.getElementById("cell" + (i + 1)).textContent = val.trim() === "0" ? "" : val.trim();
+    });
+  }
+
+  function handleStatus(status) {
+    const msg = { 0: "Your turn", 1: "You won!", 2: "Draw!", 3: "Bot won!" };
+    setStatus(msg[status] ?? "Error: " + status);
+    if (status > 0) gameOver = true;
+  }
+
+  async function makeMove(pos) {
+    if (gameOver) return;
+    setStatus("Bot thinking...");
+    const r = await post("/move", pos + ":" + boardCsv);
+    if (!r) return setStatus("Server disconnected.");
+    const p = parse(r);
+    if (!p) return setStatus("Bad response.");
+    if (p.status === -1) return setStatus("Cell occupied, try another.");
+    renderBoard(p.boardCsv);
+    handleStatus(p.status);
+  }
+
+  async function startGame() {
+    gameOver = false;
+    document.getElementById("menu").style.display = "none";
+    document.getElementById("game").style.display = "block";
+    setStatus("Connecting...");
+    for (let i = 1; i <= 9; i++) {
+      document.getElementById("cell" + i).textContent = "";
+    }
+    const r = await post("/init", "");
+    if (!r) return setStatus("Cannot connect to server.");
+    const p = parse(r);
+    if (!p) return setStatus("Bad response.");
+    renderBoard(p.boardCsv);
+    handleStatus(p.status);
+  }
+
+  function showMenu() {
+    gameOver = true;
+    document.getElementById("game").style.display = "none";
+    document.getElementById("menu").style.display = "flex";
+  }
+</script>
+</body>
+</html>

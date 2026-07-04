@@ -1,0 +1,3 @@
+# HMAC secret key for board signing
+# Generate a strong key with: openssl rand -base64 32
+HMAC_KEY=changeme_to_a_random_base64_secret

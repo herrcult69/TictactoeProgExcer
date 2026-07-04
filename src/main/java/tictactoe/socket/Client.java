@@ -14,10 +14,27 @@ public class Client {
     public static void main(String[] args) {
         Scanner scanner = new Scanner(System.in);
 
+        // 1. Show menu locally
         System.out.println("My Game:\n OoO Tic Tac Toe OoO ");
+        System.out.println("Choose mode:");
+        System.out.println("  1 — You go first");
+        System.out.println("  2 — Bot goes first");
 
-        // 1. Send INIT to server
-        String response = sendAndReceive("INIT");
+        int mode = -1;
+        while (mode != 1 && mode != 2) {
+            System.out.print("> ");
+            try {
+                mode = Integer.parseInt(scanner.nextLine().trim());
+                if (mode != 1 && mode != 2) {
+                    System.out.println("Invalid option. Enter 1 or 2.");
+                }
+            } catch (NumberFormatException e) {
+                System.out.println("Invalid input. Enter 1 or 2.");
+            }
+        }
+
+        // 2. Send INIT to server
+        String response = sendAndReceive("INIT:" + mode);
         if (response == null) {
             System.err.println("Could not connect to server.");
             return;

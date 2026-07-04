@@ -1,11 +1,11 @@
 /home/herrcult69/ProgExer/TictactoeProgExcer/src/main/java/tictactoe/socket/Server.java
 /home/herrcult69/ProgExer/TictactoeProgExcer/src/main/java/tictactoe/socket/Player.java
-/home/herrcult69/ProgExer/TictactoeProgExcer/src/main/java/tictactoe/socket/HttpClients.java
 /home/herrcult69/ProgExer/TictactoeProgExcer/src/main/java/tictactoe/socket/Board2D.java
 /home/herrcult69/ProgExer/TictactoeProgExcer/src/main/java/tictactoe/socket/Board1D.java
 /home/herrcult69/ProgExer/TictactoeProgExcer/src/main/java/tictactoe/socket/QuitGameException.java
+/home/herrcult69/ProgExer/TictactoeProgExcer/src/main/java/tictactoe/socket/GameServlet.java
 /home/herrcult69/ProgExer/TictactoeProgExcer/src/main/java/tictactoe/socket/HumanPlayer.java
-/home/herrcult69/ProgExer/TictactoeProgExcer/src/main/java/tictactoe/socket/HttpServers.java
+/home/herrcult69/ProgExer/TictactoeProgExcer/src/main/java/tictactoe/socket/Game.java
 /home/herrcult69/ProgExer/TictactoeProgExcer/src/main/java/tictactoe/socket/Client.java
 /home/herrcult69/ProgExer/TictactoeProgExcer/src/main/java/tictactoe/socket/BotPlayer.java
 /home/herrcult69/ProgExer/TictactoeProgExcer/src/main/java/tictactoe/socket/Board.java
