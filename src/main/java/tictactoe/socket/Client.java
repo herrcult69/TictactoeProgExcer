@@ -14,10 +14,27 @@ public class Client {
     public static void main(String[] args) {
         Scanner scanner = new Scanner(System.in);
 
+        // 1. Show menu locally
         System.out.println("My Game:\n OoO Tic Tac Toe OoO ");
+        System.out.println("Choose mode:");
+        System.out.println("  1 — You go first");
+        System.out.println("  2 — Bot goes first");
 
-        // 1. Send INIT to server
-        String response = sendAndReceive("INIT");
+        int mode = -1;
+        while (mode != 1 && mode != 2) {
+            System.out.print("> ");
+            try {
+                mode = Integer.parseInt(scanner.nextLine().trim());
+                if (mode != 1 && mode != 2) {
+                    System.out.println("Invalid option. Enter 1 or 2.");
+                }
+            } catch (NumberFormatException e) {
+                System.out.println("Invalid input. Enter 1 or 2.");
+            }
+        }
+
+        // 2. Send INIT to server
+        String response = sendAndReceive("INIT:" + mode);
         if (response == null) {
             System.err.println("Could not connect to server.");
             return;
@@ -26,23 +43,35 @@ public class Client {
         // 3. Game loop
         HumanPlayer human = new HumanPlayer('1', scanner);
 
+        // Track security fields for the next MOVE request
+        String lastHmac = "";
+        String lastNonce = "";
+        String lastDeadline = "";
+
         while (true) {
-            // Parse response: "<status>:<boardCSV>"
-            int colonIdx = response.indexOf(':');
-            if (colonIdx <= 0) {
+            // Parse response: "<status>:<boardCSV>:<hmac>:<nonce>:<deadline>"
+            String[] parts = response.split(":", 5);
+            if (parts.length < 2) {
                 System.out.println("Malformed response from server: " + response);
                 return;
             }
 
             int status;
             try {
-                status = Integer.parseInt(response.substring(0, colonIdx));
+                status = Integer.parseInt(parts[0]);
             } catch (NumberFormatException e) {
                 System.out.println("Invalid status from server: " + response);
                 return;
             }
 
-            String boardCsv = response.substring(colonIdx + 1);
+            String boardCsv = parts[1];
+
+            // Extract security fields if present
+            if (parts.length >= 5) {
+                lastHmac = parts[2];
+                lastNonce = parts[3];
+                lastDeadline = parts[4];
+            }
 
             // Handle error
             if (status == -1) {
@@ -83,8 +112,8 @@ public class Client {
                 }
             }
 
-            // Send MOVE to server
-            response = sendAndReceive("MOVE:" + pos + ":" + boardCsv);
+            // Send MOVE to server with security fields echoed back
+            response = sendAndReceive("MOVE:" + pos + ":" + boardCsv + ":" + lastHmac + ":" + lastNonce + ":" + lastDeadline);
             if (response == null) {
                 System.err.println("Server disconnected.");
                 return;
